@@ -176,10 +176,23 @@ export function CalendarViews({
                       year: "numeric",
                     })
                   : grain === "week"
-                  ? `Week of ${weekDays[0].toLocaleDateString(undefined, {
-                      month: "short",
-                      day: "numeric",
-                    })}`
+                  ? (() => {
+                      const start = weekDays[0];
+                      const end = weekDays[6];
+                      const sameYear =
+                        start.getFullYear() === end.getFullYear();
+                      const startStr = start.toLocaleDateString(undefined, {
+                        month: "short",
+                        day: "numeric",
+                        ...(sameYear ? {} : { year: "numeric" }),
+                      });
+                      const endStr = end.toLocaleDateString(undefined, {
+                        month: "short",
+                        day: "numeric",
+                        year: "numeric",
+                      });
+                      return `${startStr} – ${endStr}`;
+                    })()
                   : cursor.toLocaleDateString(undefined, {
                       weekday: "long",
                       month: "short",
@@ -550,18 +563,41 @@ export function CalendarViews({
             return (
               <div
                 key={ymd}
-                className={`tone-paper p-3.5 min-h-[190px] flex flex-col justify-between ${
-                  isToday ? "border-[var(--tone-accent)]" : ""
+                className={`rounded-[var(--radius-card)] border p-3.5 min-h-[196px] flex flex-col justify-between transition ${
+                  isToday
+                    ? "border-2 border-[var(--tone-accent)] bg-[var(--tone-accent-soft)] shadow-[0_8px_24px_rgba(107,18,40,0.18)] ring-2 ring-[var(--tone-accent)]/20"
+                    : "tone-paper"
                 }`}
               >
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between pb-2 border-b border-[var(--tone-border)]">
-                    <span className="font-mono-meta text-xs text-[var(--tone-ink-muted)]">
-                      {day.toLocaleDateString(undefined, { weekday: "short" })}
-                    </span>
+                  <div
+                    className={`flex items-center justify-between pb-2 border-b ${
+                      isToday
+                        ? "border-[var(--tone-accent-border)]"
+                        : "border-[var(--tone-border)]"
+                    }`}
+                  >
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span
+                        className={`font-mono-meta text-xs ${
+                          isToday
+                            ? "text-[var(--tone-accent)] font-bold"
+                            : "text-[var(--tone-ink-muted)]"
+                        }`}
+                      >
+                        {day.toLocaleDateString(undefined, { weekday: "short" })}
+                      </span>
+                      {isToday && (
+                        <span className="rounded-full bg-[var(--tone-accent)] px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white">
+                          Today
+                        </span>
+                      )}
+                    </div>
                     <span
-                      className={`font-mono-meta text-xs font-semibold ${
-                        isToday || holiday
+                      className={`font-mono-meta text-xs font-semibold inline-flex items-center justify-center ${
+                        isToday
+                          ? "h-6 w-6 rounded-full bg-[var(--tone-accent)] text-white shadow-sm"
+                          : holiday
                           ? "text-[var(--tone-accent)]"
                           : "text-[var(--tone-ink)]"
                       }`}
@@ -660,23 +696,34 @@ export function CalendarViews({
                     className={`w-full text-left rounded-lg border p-1.5 sm:p-2 min-h-[58px] sm:min-h-[88px] flex flex-col justify-between transition hover:border-[var(--tone-accent)] ${
                       inMonth
                         ? isToday
-                          ? "border-[var(--tone-accent)] bg-[var(--tone-accent-soft)]/70"
+                          ? "border-2 border-[var(--tone-accent)] bg-[var(--tone-accent-soft)] shadow-[0_6px_18px_rgba(107,18,40,0.16)] ring-1 ring-[var(--tone-accent)]/25"
                           : holiday
                           ? "border-[var(--tone-accent-border)] bg-[var(--tone-accent-soft)]/35"
                           : "border-[var(--tone-border)] bg-[var(--tone-canvas)]/55"
+                        : isToday
+                        ? "border-2 border-[var(--tone-accent)] bg-[var(--tone-accent-soft)]/70"
                         : "opacity-35 border-transparent bg-transparent"
                     }`}
                   >
                     <div className="flex items-center justify-between w-full gap-1">
-                      <span
-                        className={`font-mono-meta text-xs ${
-                          isToday || holiday
-                            ? "text-[var(--tone-accent)] font-semibold"
-                            : "text-[var(--tone-ink-muted)]"
-                        }`}
-                      >
-                        {cell.getDate()}
-                      </span>
+                      <div className="flex items-center gap-1 min-w-0">
+                        <span
+                          className={`font-mono-meta text-xs inline-flex items-center justify-center ${
+                            isToday
+                              ? "h-6 w-6 rounded-full bg-[var(--tone-accent)] text-white font-bold shadow-xs"
+                              : holiday
+                              ? "text-[var(--tone-accent)] font-semibold"
+                              : "text-[var(--tone-ink-muted)]"
+                          }`}
+                        >
+                          {cell.getDate()}
+                        </span>
+                        {isToday && (
+                          <span className="hidden sm:inline text-[10px] font-bold uppercase tracking-[0.04em] text-[var(--tone-accent)]">
+                            Today
+                          </span>
+                        )}
+                      </div>
                       <div className="flex items-center gap-1">
                         {holiday && (
                           <Flag
@@ -685,7 +732,13 @@ export function CalendarViews({
                           />
                         )}
                         {dayTasks.length > 0 && (
-                          <span className="hidden sm:inline font-mono-meta text-xs text-[var(--tone-ink-subtle)]">
+                          <span
+                            className={`hidden sm:inline font-mono-meta text-xs ${
+                              isToday
+                                ? "text-[var(--tone-accent)] font-semibold"
+                                : "text-[var(--tone-ink-subtle)]"
+                            }`}
+                          >
                             {dayTasks.length}
                           </span>
                         )}
