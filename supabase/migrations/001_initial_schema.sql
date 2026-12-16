@@ -1,6 +1,6 @@
 create extension if not exists "pgcrypto";
 
--- 1. User Profiles
+-- 1. User Profiles (idempotent — safe to re-run)
 create table if not exists public.profiles (
   id uuid references auth.users on delete cascade primary key,
   display_name text,
@@ -14,14 +14,17 @@ create table if not exists public.profiles (
 
 alter table public.profiles enable row level security;
 
+drop policy if exists "profiles_select_own" on public.profiles;
 create policy "profiles_select_own"
   on public.profiles for select
   using (auth.uid() = id);
 
+drop policy if exists "profiles_insert_own" on public.profiles;
 create policy "profiles_insert_own"
   on public.profiles for insert
   with check (auth.uid() = id);
 
+drop policy if exists "profiles_update_own" on public.profiles;
 create policy "profiles_update_own"
   on public.profiles for update
   using (auth.uid() = id)
@@ -82,37 +85,11 @@ create index if not exists tasks_user_anchor_idx
 
 alter table public.tasks enable row level security;
 
+drop policy if exists "tasks_all_own" on public.tasks;
 create policy "tasks_all_own"
   on public.tasks for all
   using (auth.uid() = user_id)
   with check (auth.uid() = user_id);
-
--- Enforce max 3 active anchors per user
-create or replace function public.check_max_three_anchors()
-returns trigger as $$
-declare
-  active_anchors integer;
-begin
-  if new.is_anchor = true and new.status not in ('done', 'dropped') then
-    select count(*) into active_anchors
-    from public.tasks
-    where user_id = new.user_id
-      and is_anchor = true
-      and status not in ('done', 'dropped')
-      and id <> coalesce(new.id, '00000000-0000-0000-0000-000000000000'::uuid);
-
-    if active_anchors >= 3 then
-      raise exception 'Maximum 3 active anchor tasks allowed';
-    end if;
-  end if;
-  return new;
-end;
-$$ language plpgsql;
-
-drop trigger if exists enforce_max_three_anchors on public.tasks;
-create trigger enforce_max_three_anchors
-  before insert or update on public.tasks
-  for each row execute procedure public.check_max_three_anchors();
 
 -- Auto-update updated_at timestamp
 create or replace function public.touch_updated_at()
@@ -141,6 +118,7 @@ create table if not exists public.focus_sessions (
 
 alter table public.focus_sessions enable row level security;
 
+drop policy if exists "focus_sessions_all_own" on public.focus_sessions;
 create policy "focus_sessions_all_own"
   on public.focus_sessions for all
   using (auth.uid() = user_id)
