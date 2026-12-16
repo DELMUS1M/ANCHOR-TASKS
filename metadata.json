@@ -1,0 +1,6 @@
+{
+  "name": "Anchor — Focus & Memory Planner",
+  "description": "Calm productivity planner with memory anchors, spatial zones, time-blocking, calendar views, chimes, and distraction-free focus.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

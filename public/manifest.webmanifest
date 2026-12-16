@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "Anchor — Focus & Memory Planner",
+  "short_name": "Anchor",
+  "description": "Zero-clutter focus planner with memory anchors, spatial zones, radar, and chimes.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#6b1228",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/assets/aistudio/Gemini_Generated_Image_58178fc48c9b948f__1__6444ab65.jpeg",
+      "sizes": "192x192 512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
