@@ -25,7 +25,6 @@ type Props = {
   theme: "light" | "dark";
   onToggleTheme: () => void;
   onOpenAuth: () => void;
-  onEnterWorkspace: () => void;
 };
 
 type DemoTask = {
@@ -128,7 +127,6 @@ export function LandingPage({
   theme,
   onToggleTheme,
   onOpenAuth,
-  onEnterWorkspace,
 }: Props) {
   const [activeNav, setActiveNav] = useState("overview");
   const [demoTasks, setDemoTasks] = useState<DemoTask[]>(INITIAL_DEMO_TASKS);
@@ -181,9 +179,9 @@ export function LandingPage({
         onBrandClick={() => scrollToSection("overview")}
         theme={theme}
         onToggleTheme={onToggleTheme}
-        actionLabel="App"
-        actionAriaLabel="Open Anchor workspace"
-        onAction={onEnterWorkspace}
+        actionLabel="Sign in"
+        actionAriaLabel="Sign in or create an Anchor account"
+        onAction={onOpenAuth}
         accentAction
       />
 
@@ -218,18 +216,11 @@ export function LandingPage({
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <button
                   type="button"
-                  onClick={onEnterWorkspace}
+                  onClick={onOpenAuth}
                   className="inline-flex items-center gap-2 rounded-full bg-[var(--tone-accent)] hover:bg-[var(--tone-accent-hover)] text-[var(--tone-ink-on-accent)] px-6 py-3 text-[14px] font-medium transition active:scale-[0.98] whitespace-nowrap"
                 >
-                  <span>Open workspace</span>
+                  <span>Sign in or join</span>
                   <ArrowRight className="h-4 w-4" strokeWidth={1.6} />
-                </button>
-                <button
-                  type="button"
-                  onClick={onOpenAuth}
-                  className="rounded-full border border-[var(--tone-border-strong)] bg-[var(--tone-paper)] hover:bg-[var(--tone-paper-muted)] text-[var(--tone-ink)] px-5 py-3 text-[14px] font-medium transition active:scale-[0.98] whitespace-nowrap"
-                >
-                  Sign in or join
                 </button>
               </div>
 
@@ -340,11 +331,11 @@ export function LandingPage({
                   </button>
                   <button
                     type="button"
-                    onClick={onEnterWorkspace}
+                    onClick={onOpenAuth}
                     className="inline-flex items-center gap-1 text-[13px] font-medium text-[var(--tone-ink)] hover:text-[var(--tone-accent)] transition-colors"
                   >
                     <Play className="h-3.5 w-3.5" strokeWidth={1.6} />
-                    <span>Try full focus lock</span>
+                    <span>Sign in to unlock focus lock</span>
                   </button>
                 </div>
               </div>
@@ -431,10 +422,10 @@ export function LandingPage({
               </div>
               <button
                 type="button"
-                onClick={onEnterWorkspace}
+                onClick={onOpenAuth}
                 className="inline-flex items-center gap-2 self-start rounded-full bg-white text-[#4e0c1c] hover:bg-white/90 px-5 py-2.5 text-[14px] font-medium transition active:scale-[0.98] whitespace-nowrap"
               >
-                <span>Start planning</span>
+                <span>Create free account</span>
                 <ArrowRight className="h-4 w-4" strokeWidth={1.6} />
               </button>
             </div>
@@ -718,24 +709,17 @@ export function LandingPage({
                 Give your day a quiet desk.
               </h2>
               <p className="text-[15px] text-[var(--tone-ink-muted)]">
-                Open your Anchor workspace immediately or create an account to
-                prepare for cloud sync.
+                Sign in or create your Anchor account to save your tasks,
+                anchors, and calendar across every device.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3 shrink-0">
               <button
                 type="button"
-                onClick={onEnterWorkspace}
+                onClick={onOpenAuth}
                 className="rounded-full bg-[var(--tone-accent)] hover:bg-[var(--tone-accent-hover)] text-[var(--tone-ink-on-accent)] px-6 py-3 text-[14px] font-medium transition active:scale-[0.98] whitespace-nowrap"
               >
-                Open workspace
-              </button>
-              <button
-                type="button"
-                onClick={onOpenAuth}
-                className="rounded-full border border-[var(--tone-border-strong)] bg-[var(--tone-paper)] hover:bg-[var(--tone-paper-muted)] text-[var(--tone-ink)] px-5 py-3 text-[14px] font-medium transition whitespace-nowrap"
-              >
-                Create account
+                Sign in or create account
               </button>
             </div>
           </div>
@@ -821,15 +805,6 @@ export function LandingPage({
                 Access
               </h3>
               <ul className="space-y-2 text-[13px] text-[var(--tone-ink-muted)]">
-                <li>
-                  <button
-                    type="button"
-                    onClick={onEnterWorkspace}
-                    className="hover:text-[var(--tone-accent)] transition-colors"
-                  >
-                    Open workspace
-                  </button>
-                </li>
                 <li>
                   <button
                     type="button"

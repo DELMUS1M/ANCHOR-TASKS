@@ -2,6 +2,7 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, Eye, EyeOff, Moon, Sun } from "lucide-react";
 import { iosSpringSheet, iosSpringSnappy } from "@/src/lib/motion";
+import { isSupabaseConfigured, supabase } from "@/src/lib/supabase";
 import { BrandLogo } from "@/src/components/ui/BrandLogo";
 
 type AuthPayload = {
@@ -57,38 +58,61 @@ export function LoginPage({ theme, onToggleTheme, onAuthenticate, onBack }: Prop
   } | null>(null);
   const [loading, setLoading] = useState(false);
 
-  function handleGoogle() {
+  async function handleGoogle() {
     setLoading(true);
     setStatus(null);
-    const derivedEmail = email.trim() || "you@gmail.com";
-    const derivedFirst = firstName.trim() || derivedEmail.split("@")[0];
-    const derivedLast = lastName.trim();
-    const derivedNick = nickname.trim() || derivedFirst;
-    setTimeout(() => {
-      onAuthenticate({
-        email: derivedEmail,
-        firstName: derivedFirst,
-        lastName: derivedLast,
-        nickname: derivedNick,
-        displayName: derivedNick,
-        provider: "google",
+    if (!isSupabaseConfigured) {
+      setLoading(false);
+      setStatus({
+        type: "error",
+        text: "Supabase is not configured yet. Please check your environment settings.",
       });
-    }, 320);
+      return;
+    }
+
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: window.location.origin,
+      },
+    });
+
+    if (error) {
+      setLoading(false);
+      const msg = error.message.toLowerCase();
+      setStatus({
+        type: "error",
+        text: msg.includes("provider")
+          ? "Google Sign-In isn't turned on yet in your Supabase project. Use Email + Password for now, or enable Google under Authentication → Providers."
+          : error.message,
+      });
+    }
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setStatus(null);
 
+    const trimmedEmail = email.trim();
     if (mode === "reset") {
-      if (!email.trim()) {
+      if (!trimmedEmail) {
         setStatus({ type: "error", text: "Please enter your email address." });
         return;
       }
-      setStatus({
-        type: "ok",
-        text: "When Supabase Auth is connected, a password reset link will be sent to this email.",
-      });
+      setLoading(true);
+      const { error } = await supabase.auth.resetPasswordForEmail(
+        trimmedEmail,
+        { redirectTo: window.location.origin }
+      );
+      setLoading(false);
+      if (error) {
+        setStatus({ type: "error", text: error.message });
+      } else {
+        setStatus({
+          type: "ok",
+          text: "Password reset link sent! Check your email inbox.",
+        });
+      }
       return;
     }
 
@@ -96,7 +120,7 @@ export function LoginPage({ theme, onToggleTheme, onAuthenticate, onBack }: Prop
       setStatus({ type: "error", text: "Please enter your first name." });
       return;
     }
-    if (!email.trim()) {
+    if (!trimmedEmail) {
       setStatus({ type: "error", text: "Please enter your email address." });
       return;
     }
@@ -109,20 +133,70 @@ export function LoginPage({ theme, onToggleTheme, onAuthenticate, onBack }: Prop
     }
 
     setLoading(true);
-    const resolvedFirst = firstName.trim() || email.split("@")[0];
+    const resolvedFirst = firstName.trim() || trimmedEmail.split("@")[0];
     const resolvedLast = lastName.trim();
     const resolvedNick = nickname.trim() || resolvedFirst;
 
-    setTimeout(() => {
+    if (mode === "signup") {
+      const { data, error } = await supabase.auth.signUp({
+        email: trimmedEmail,
+        password,
+        options: {
+          emailRedirectTo: window.location.origin,
+          data: {
+            full_name: [resolvedFirst, resolvedLast].filter(Boolean).join(" "),
+            first_name: resolvedFirst,
+            last_name: resolvedLast,
+            nickname: resolvedNick,
+          },
+        },
+      });
+      setLoading(false);
+      if (error) {
+        setStatus({ type: "error", text: error.message });
+        return;
+      }
+      if (!data.session) {
+        setStatus({
+          type: "ok",
+          text: "Account created! Check your email to confirm your address, then sign in.",
+        });
+        return;
+      }
       onAuthenticate({
-        email: email.trim(),
+        email: trimmedEmail,
         firstName: resolvedFirst,
         lastName: resolvedLast,
         nickname: resolvedNick,
         displayName: resolvedNick,
         provider: "email",
       });
-    }, 280);
+      return;
+    }
+
+    // Sign in
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: trimmedEmail,
+      password,
+    });
+    setLoading(false);
+    if (error) {
+      setStatus({ type: "error", text: error.message });
+      return;
+    }
+
+    const meta = (data.user?.user_metadata ?? {}) as Record<
+      string,
+      string | undefined
+    >;
+    onAuthenticate({
+      email: data.user?.email ?? trimmedEmail,
+      firstName: meta.first_name ?? resolvedFirst,
+      lastName: meta.last_name ?? resolvedLast,
+      nickname: meta.nickname ?? meta.first_name ?? resolvedNick,
+      displayName: meta.nickname ?? meta.full_name ?? resolvedNick,
+      provider: "email",
+    });
   }
 
   return (

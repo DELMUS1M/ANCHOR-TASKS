@@ -8,7 +8,10 @@ import {
   LandingWireframe,
   WorkspaceWireframe,
 } from "@/src/components/ui/WireframeSkeleton";
-import { OfflineIndicator } from "@/src/components/ui/PWAInstallButton";
+import {
+  OfflineIndicator,
+  PWAInstallPrompt,
+} from "@/src/components/ui/PWAInstallButton";
 import {
   isSessionActive,
   loadProfile,
@@ -17,6 +20,14 @@ import {
   saveTasks,
   setSessionActive,
 } from "@/src/lib/storage";
+import { isSupabaseConfigured, supabase } from "@/src/lib/supabase";
+import {
+  fetchUserProfile,
+  fetchUserTasks,
+  isRealUuid,
+  syncTasksDiff,
+  upsertUserProfile,
+} from "@/src/lib/supabase-sync";
 import type { AppRoute, Profile, Task } from "@/src/types/planner";
 
 const DEFAULT_PROFILE: Profile = {
@@ -47,6 +58,75 @@ export default function App() {
   useEffect(() => {
     const id = setTimeout(() => setLoadingRoute(null), 420);
     return () => clearTimeout(id);
+  }, []);
+
+  // Hydrate Supabase Auth session, profile, tasks, and Realtime updates
+  useEffect(() => {
+    if (!isSupabaseConfigured) return;
+    let active = true;
+    let channel: ReturnType<typeof supabase.channel> | null = null;
+
+    async function hydrateUser(user: NonNullable<Parameters<typeof fetchUserProfile>[0]>) {
+      const remoteProfile = await fetchUserProfile(user, profile);
+      if (!active) return;
+      setProfile(remoteProfile);
+      saveProfile(remoteProfile);
+      setSessionActive(true);
+      setSignedIn(true);
+      setRoute("app");
+
+      const remoteTasks = await fetchUserTasks(user.id);
+      if (!active) return;
+      if (remoteTasks) {
+        setTasks(remoteTasks);
+        saveTasks(remoteTasks);
+      }
+
+      if (channel) {
+        supabase.removeChannel(channel);
+      }
+      channel = supabase
+        .channel(`anchor-tasks-${user.id}`)
+        .on(
+          "postgres_changes",
+          {
+            event: "*",
+            schema: "public",
+            table: "tasks",
+            filter: `user_id=eq.${user.id}`,
+          },
+          async () => {
+            const latest = await fetchUserTasks(user.id);
+            if (active && latest) {
+              setTasks(latest);
+              saveTasks(latest);
+            }
+          }
+        )
+        .subscribe();
+    }
+
+    supabase.auth.getSession().then(({ data }) => {
+      if (active && data.session?.user) {
+        hydrateUser(data.session.user);
+      }
+    });
+
+    const { data: listener } = supabase.auth.onAuthStateChange(
+      (_event, session) => {
+        if (!active) return;
+        if (session?.user) {
+          hydrateUser(session.user);
+        }
+      }
+    );
+
+    return () => {
+      active = false;
+      listener.subscription.unsubscribe();
+      if (channel) supabase.removeChannel(channel);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Keep dark class synchronized on <html>
@@ -81,14 +161,21 @@ export default function App() {
   }
 
   function handleTasksChange(next: Task[]) {
+    const prev = tasks;
     setTasks(next);
     saveTasks(next);
+    if (isSupabaseConfigured && isRealUuid(profile.id)) {
+      syncTasksDiff(profile.id, prev, next).catch(() => null);
+    }
   }
 
   function handleProfileChange(patch: Partial<Profile>) {
     const next = { ...profile, ...patch };
     setProfile(next);
     saveProfile(next);
+    if (isSupabaseConfigured && isRealUuid(next.id)) {
+      upsertUserProfile(next).catch(() => null);
+    }
   }
 
   function handleToggleTheme() {
@@ -122,6 +209,9 @@ export default function App() {
   }
 
   function handleSignOut() {
+    if (isSupabaseConfigured) {
+      supabase.auth.signOut().catch(() => null);
+    }
     setSessionActive(false);
     setSignedIn(false);
     navigateWithWireframe("landing", false);
@@ -140,11 +230,6 @@ export default function App() {
           theme={profile.preferred_theme}
           onToggleTheme={handleToggleTheme}
           onOpenAuth={() => navigateWithWireframe("login")}
-          onEnterWorkspace={() => {
-            setSessionActive(true);
-            setSignedIn(true);
-            navigateWithWireframe("app", true);
-          }}
         />
       ) : !signedIn && route === "login" ? (
         <LoginPage
@@ -163,6 +248,7 @@ export default function App() {
         />
       )}
 
+      <PWAInstallPrompt />
       <OfflineIndicator />
     </MotionConfig>
   );
