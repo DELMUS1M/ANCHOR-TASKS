@@ -7,7 +7,7 @@ const supabaseUrl =
 const supabasePublishableKey =
   import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
   import.meta.env.VITE_SUPABASE_ANON_KEY ||
-  "";
+  "sb_publishable_xZsx42cRNzYd8t0FNUK6Rg_jTQIYccz";
 
 export const isSupabaseConfigured = Boolean(
   supabaseUrl && supabasePublishableKey
@@ -20,7 +20,7 @@ export const isSupabaseConfigured = Boolean(
  */
 export const supabase = createClient(
   supabaseUrl,
-  supabasePublishableKey || "missing-publishable-key",
+  supabasePublishableKey,
   {
     auth: {
       persistSession: true,
