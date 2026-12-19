@@ -2,7 +2,6 @@ import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowRight,
-  Bell,
   Calendar,
   Check,
   ChevronDown,
@@ -12,12 +11,11 @@ import {
   LayoutList,
   Pin,
   Play,
-  RotateCcw,
-  Sparkles,
   Volume2,
 } from "lucide-react";
 import { FloatingGlassNav } from "@/src/components/ui/FloatingGlassNav";
 import { BrandWordmark } from "@/src/components/ui/BrandLogo";
+import { MemoryPillarsAccordion } from "@/src/components/landing/MemoryPillarsAccordion";
 import { playChime } from "@/src/lib/chime";
 import { iosSpringSnappy } from "@/src/lib/motion";
 
@@ -358,53 +356,12 @@ export function LandingPage({
               </h2>
               <p className="text-[15px] text-[var(--tone-ink-muted)] leading-relaxed">
                 When every task looks like an identical grey row, your brain
-                stops reading it. Anchor layers four quiet signals so key work
-                stays unmistakably visible.
+                stops reading it. Anchor layers five quiet signals so key work
+                and live calendars stay unmistakably clear.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {[
-                {
-                  icon: Pin,
-                  title: "Three-slot burgundy anchor strip",
-                  body: "Only three non-negotiable tasks can be pinned at the top of your desk at once—forcing clear priority and keeping them permanently in sight.",
-                },
-                {
-                  icon: Sparkles,
-                  title: "Context and trigger cues",
-                  body: "Attach a calm one-line note under any task explaining why it matters or what triggers it, so your future self acts without second-guessing.",
-                },
-                {
-                  icon: RotateCcw,
-                  title: "Daily resurfacing check",
-                  body: "Unfinished tasks older than 24 hours never silently disappear. A gentle prompt lets you keep them today, park them on Radar, or drop them.",
-                },
-                {
-                  icon: Bell,
-                  title: "Harmonic chimes and Radar zone",
-                  body: "Keep lower-urgency reminders visible in the dedicated Radar zone, and hear soft Web Audio harmonic chimes when focus blocks or alerts complete.",
-                },
-              ].map((item) => {
-                const Icon = item.icon;
-                return (
-                  <div
-                    key={item.title}
-                    className="rounded-[var(--radius-card)] border border-[var(--tone-border)] bg-[var(--tone-canvas)] p-6 space-y-3"
-                  >
-                    <div className="h-10 w-10 rounded-full bg-[var(--tone-accent-soft)] border border-[var(--tone-accent-border)] text-[var(--tone-accent)] flex items-center justify-center">
-                      <Icon className="h-[18px] w-[18px]" strokeWidth={1.6} />
-                    </div>
-                    <h3 className="font-display text-[18px] font-semibold tracking-[-0.015em] text-[var(--tone-ink)]">
-                      {item.title}
-                    </h3>
-                    <p className="text-[14px] text-[var(--tone-ink-muted)] leading-[1.6]">
-                      {item.body}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
+            <MemoryPillarsAccordion />
           </div>
         </section>
 
