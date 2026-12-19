@@ -1,5 +1,5 @@
-export const ANCHOR_ICON_SRC =
-  "/assets/aistudio/Gemini_Generated_Image_58178fc48c9b948f__1__6444ab65.jpeg";
+export const ANCHOR_ICON_SRC = "/favicon-light.png";
+export const ANCHOR_ICON_DARK_SRC = "/favicon-dark.png";
 
 export const ANCHOR_WORDMARK_SRC =
   "/assets/aistudio/Gemini_Generated_Image_58178fc48c9b948f_919a1e5d.jpeg";
@@ -17,14 +17,18 @@ export function BrandLogo({
 }: IconProps) {
   return (
     <span
-      className={`inline-flex items-center justify-center overflow-hidden rounded-full shrink-0 ${className}`}
+      className={`inline-flex items-center justify-center overflow-visible shrink-0 ${className}`}
       style={{ width: size, height: size }}
     >
       <img
         src={ANCHOR_ICON_SRC}
         alt={alt}
-        referrerPolicy="no-referrer"
-        className="brand-logo-cutout h-full w-full object-contain scale-[1.16] select-none pointer-events-none"
+        className="block dark:hidden h-full w-full object-contain select-none pointer-events-none"
+      />
+      <img
+        src={ANCHOR_ICON_DARK_SRC}
+        alt={alt}
+        className="hidden dark:block h-full w-full object-contain select-none pointer-events-none"
       />
     </span>
   );

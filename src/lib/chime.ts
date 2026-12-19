@@ -161,7 +161,7 @@ export async function triggerTaskReminder(
   ) {
     new Notification(title, {
       body: cue || "Anchored reminder from your desk.",
-      icon: "/assets/aistudio/Gemini_Generated_Image_58178fc48c9b948f__1__6444ab65.jpeg",
+      icon: "/icon-192.png",
     });
   }
 }

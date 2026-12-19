@@ -1,8 +1,11 @@
-const CACHE_NAME = "anchor-pwa-v1";
+const CACHE_NAME = "anchor-pwa-v2";
 const APP_SHELL = [
   "/",
   "/manifest.webmanifest",
-  "/assets/aistudio/Gemini_Generated_Image_58178fc48c9b948f__1__6444ab65.jpeg",
+  "/favicon-light.png",
+  "/favicon-dark.png",
+  "/icon-192.png",
+  "/apple-touch-icon.png",
   "/assets/aistudio/Gemini_Generated_Image_58178fc48c9b948f_919a1e5d.jpeg",
 ];
 
